@@ -1,0 +1,780 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>ViewTube</title>
+  <link href="https://fonts.googleapis.com/css2?family=Bebas+Neue&family=DM+Sans:wght@400;500;600&display=swap" rel="stylesheet" />
+  <style>
+    /* ── CSS Variables ─────────────────────────────────────── */
+    :root {
+      --bg:        #0f0f0f;
+      --surface:   #1a1a1a;
+      --card:      #222222;
+      --border:    #2e2e2e;
+      --accent:    #ff2d2d;
+      --accent2:   #ff6b00;
+      --text:      #f1f1f1;
+      --muted:     #aaaaaa;
+      --radius:    10px;
+      --gap:       18px;
+    }
+
+    /* ── Reset & Base ──────────────────────────────────────── */
+    *, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+
+    body {
+      font-family: 'DM Sans', sans-serif;
+      background-color: var(--bg);
+      color: var(--text);
+      display: flex;
+      flex-direction: column;
+      min-height: 100vh;
+    }
+
+    a { color: inherit; text-decoration: none; }
+
+    /* ══════════════════════════════════════════════════════════
+       HEADER
+    ══════════════════════════════════════════════════════════ */
+    header.site-header {
+      position: fixed;
+      top: 0;
+      left: 0;
+      width: 100%;
+      z-index: 100;
+      background-color: var(--surface);
+      border-bottom: 1px solid var(--border);
+      padding: 0 24px;
+      display: flex;
+      align-items: center;
+      gap: 20px;
+      height: 60px;
+    }
+
+    header.site-header .logo {
+      font-family: 'Bebas Neue', sans-serif;
+      font-size: 2rem;
+      color: var(--accent);
+      letter-spacing: 2px;
+      white-space: nowrap;
+    }
+
+    /* Search form inside header */
+    header.site-header form.search-form {
+      flex: 1;
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      max-width: 560px;
+      margin: 0 auto;
+    }
+
+    header.site-header form.search-form input[type="search"] {
+      flex: 1;
+      padding: 8px 16px;
+      border-radius: 999px 0 0 999px;
+      border: 1px solid var(--border);
+      background: var(--card);
+      color: var(--text);
+      font-family: inherit;
+      font-size: 0.9rem;
+      outline: none;
+      transition: border-color 0.2s;
+    }
+
+    header.site-header form.search-form input[type="search"]:focus {
+      border-color: var(--accent);
+    }
+
+    header.site-header form.search-form select {
+      padding: 8px 10px;
+      border: 1px solid var(--border);
+      border-left: none;
+      background: var(--card);
+      color: var(--muted);
+      font-family: inherit;
+      font-size: 0.85rem;
+      outline: none;
+    }
+
+    header.site-header form.search-form button[type="submit"] {
+      padding: 8px 20px;
+      border-radius: 0 999px 999px 0;
+      border: none;
+      background: var(--accent);
+      color: #fff;
+      font-weight: 600;
+      cursor: pointer;
+      transition: background 0.2s;
+    }
+
+    header.site-header form.search-form button[type="submit"]:hover {
+      background: var(--accent2);
+    }
+
+    header.site-header .header-actions {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      margin-left: auto;
+    }
+
+    header.site-header .header-actions button {
+      padding: 7px 16px;
+      border-radius: var(--radius);
+      border: 1px solid var(--border);
+      background: transparent;
+      color: var(--text);
+      font-size: 0.85rem;
+      cursor: pointer;
+      transition: background 0.2s;
+    }
+
+    header.site-header .header-actions button:hover {
+      background: var(--card);
+    }
+
+    header.site-header .header-actions button.btn-upload {
+      background: var(--accent);
+      border-color: var(--accent);
+      color: #fff;
+      font-weight: 600;
+    }
+
+    /* ══════════════════════════════════════════════════════════
+       LAYOUT WRAPPER (below fixed header)
+    ══════════════════════════════════════════════════════════ */
+    .layout {
+      display: flex;
+      margin-top: 60px;
+      flex: 1;
+    }
+
+    /* ══════════════════════════════════════════════════════════
+       NAV (sidebar)
+    ══════════════════════════════════════════════════════════ */
+    nav.sidebar {
+      position: fixed;
+      top: 60px;
+      left: 0;
+      width: 220px;
+      height: calc(100vh - 60px);
+      background: var(--surface);
+      border-right: 1px solid var(--border);
+      overflow-y: auto;
+      padding: 16px 0;
+      display: flex;
+      flex-direction: column;
+      gap: 4px;
+    }
+
+    nav.sidebar .nav-item {
+      display: flex;
+      align-items: center;
+      gap: 12px;
+      padding: 10px 20px;
+      font-size: 0.9rem;
+      color: var(--muted);
+      border-radius: 0 var(--radius) var(--radius) 0;
+      cursor: pointer;
+      transition: background 0.15s, color 0.15s;
+      margin-right: 8px;
+    }
+
+    nav.sidebar .nav-item:hover,
+    nav.sidebar .nav-item.active {
+      background: var(--card);
+      color: var(--text);
+    }
+
+    nav.sidebar .nav-item.active {
+      border-left: 3px solid var(--accent);
+    }
+
+    nav.sidebar .nav-icon {
+      width: 20px;
+      height: 20px;
+      opacity: 0.7;
+    }
+
+    nav.sidebar .nav-divider {
+      height: 1px;
+      background: var(--border);
+      margin: 12px 16px;
+    }
+
+    nav.sidebar .nav-section-title {
+      padding: 6px 20px;
+      font-size: 0.75rem;
+      font-weight: 600;
+      letter-spacing: 1px;
+      text-transform: uppercase;
+      color: var(--muted);
+    }
+
+    nav.sidebar .sub-channel {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      padding: 8px 20px;
+      cursor: pointer;
+      transition: background 0.15s;
+    }
+
+    nav.sidebar .sub-channel:hover {
+      background: var(--card);
+    }
+
+    nav.sidebar .sub-channel img {
+      width: 28px;
+      height: 28px;
+      border-radius: 50%;
+      object-fit: cover;
+    }
+
+    nav.sidebar .sub-channel span {
+      font-size: 0.85rem;
+      color: var(--muted);
+    }
+
+    /* ══════════════════════════════════════════════════════════
+       MAIN CONTENT
+    ══════════════════════════════════════════════════════════ */
+    main.content {
+      margin-left: 220px;
+      flex: 1;
+      padding: 24px var(--gap);
+      min-width: 0;
+    }
+
+    /* Tab bar */
+    main.content .tab-bar {
+      display: flex;
+      gap: 8px;
+      margin-bottom: 28px;
+    }
+
+    main.content .tab-bar button {
+      padding: 8px 18px;
+      border-radius: 999px;
+      border: 1px solid var(--border);
+      background: transparent;
+      color: var(--muted);
+      font-size: 0.85rem;
+      cursor: pointer;
+      transition: all 0.2s;
+    }
+
+    main.content .tab-bar button.active,
+    main.content .tab-bar button:hover {
+      background: var(--accent);
+      border-color: var(--accent);
+      color: #fff;
+    }
+
+    /* ── Featured / banner ─────────────────────────────────── */
+    section.featured {
+      position: relative;
+      width: 100%;
+      border-radius: var(--radius);
+      overflow: hidden;
+      margin-bottom: 36px;
+    }
+
+    section.featured img {
+      width: 100%;
+      height: 340px;
+      object-fit: cover;
+      display: block;
+    }
+
+    section.featured .featured-overlay {
+      position: absolute;
+      bottom: 0;
+      left: 0;
+      width: 100%;
+      padding: 20px 24px;
+      background: linear-gradient(to top, rgba(0,0,0,0.85) 0%, transparent 100%);
+    }
+
+    section.featured .featured-overlay h2 {
+      font-family: 'Bebas Neue', sans-serif;
+      font-size: 2rem;
+      letter-spacing: 1px;
+      color: #fff;
+    }
+
+    section.featured .featured-overlay p {
+      font-size: 0.85rem;
+      color: var(--muted);
+      margin-top: 4px;
+    }
+
+    section.featured .ad-badge {
+      position: absolute;
+      top: 14px;
+      right: 14px;
+      background: rgba(0,0,0,0.6);
+      color: var(--muted);
+      font-size: 0.7rem;
+      padding: 3px 8px;
+      border-radius: 4px;
+      border: 1px solid var(--border);
+    }
+
+    /* ── Section heading ───────────────────────────────────── */
+    .section-heading {
+      font-family: 'Bebas Neue', sans-serif;
+      font-size: 1.5rem;
+      letter-spacing: 1px;
+      margin-bottom: 16px;
+      color: var(--text);
+      display: flex;
+      align-items: center;
+      gap: 10px;
+    }
+
+    .section-heading::after {
+      content: '';
+      flex: 1;
+      height: 1px;
+      background: var(--border);
+    }
+
+    /* ── Video grid ────────────────────────────────────────── */
+    .video-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fill, minmax(220px, 1fr));
+      gap: var(--gap);
+      margin-bottom: 40px;
+    }
+
+    /* Each video card is an <article> */
+    article.video-card {
+      background: var(--card);
+      border-radius: var(--radius);
+      overflow: hidden;
+      border: 1px solid var(--border);
+      transition: transform 0.2s, border-color 0.2s;
+      cursor: pointer;
+    }
+
+    article.video-card:hover {
+      transform: translateY(-4px);
+      border-color: var(--accent);
+    }
+
+    article.video-card .thumb {
+      position: relative;
+      width: 100%;
+      padding-bottom: 56.25%; /* 16:9 */
+      overflow: hidden;
+    }
+
+    article.video-card .thumb img {
+      position: absolute;
+      top: 0; left: 0;
+      width: 100%; height: 100%;
+      object-fit: cover;
+      transition: transform 0.3s;
+    }
+
+    article.video-card:hover .thumb img {
+      transform: scale(1.05);
+    }
+
+    article.video-card .thumb .duration {
+      position: absolute;
+      bottom: 6px;
+      right: 8px;
+      background: rgba(0,0,0,0.8);
+      color: #fff;
+      font-size: 0.72rem;
+      padding: 2px 6px;
+      border-radius: 4px;
+    }
+
+    article.video-card .card-info {
+      padding: 12px;
+      display: flex;
+      gap: 10px;
+    }
+
+    article.video-card .card-info .avatar {
+      width: 34px;
+      height: 34px;
+      border-radius: 50%;
+      object-fit: cover;
+      flex-shrink: 0;
+    }
+
+    article.video-card .card-info .meta {
+      display: flex;
+      flex-direction: column;
+      gap: 3px;
+      min-width: 0;
+    }
+
+    article.video-card .card-info .meta .title {
+      font-size: 0.88rem;
+      font-weight: 600;
+      color: var(--text);
+      line-height: 1.3;
+      display: -webkit-box;
+      -webkit-line-clamp: 2;
+      -webkit-box-orient: vertical;
+      overflow: hidden;
+    }
+
+    article.video-card .card-info .meta .channel {
+      font-size: 0.78rem;
+      color: var(--muted);
+    }
+
+    article.video-card .card-info .meta .stats {
+      font-size: 0.75rem;
+      color: var(--muted);
+    }
+
+    /* ══════════════════════════════════════════════════════════
+       FOOTER
+    ══════════════════════════════════════════════════════════ */
+    footer.site-footer {
+      margin-left: 220px;
+      background: var(--surface);
+      border-top: 1px solid var(--border);
+      padding: 20px 32px;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      flex-wrap: wrap;
+      gap: 12px;
+    }
+
+    footer.site-footer .footer-brand {
+      font-family: 'Bebas Neue', sans-serif;
+      font-size: 1.4rem;
+      color: var(--accent);
+      letter-spacing: 2px;
+    }
+
+    footer.site-footer .footer-links {
+      display: flex;
+      gap: 18px;
+      flex-wrap: wrap;
+    }
+
+    footer.site-footer .footer-links a {
+      font-size: 0.8rem;
+      color: var(--muted);
+      transition: color 0.2s;
+    }
+
+    footer.site-footer .footer-links a:hover {
+      color: var(--text);
+    }
+
+    footer.site-footer .footer-copy {
+      font-size: 0.78rem;
+      color: var(--muted);
+    }
+
+    /* ── SVG icons (inline) ────────────────────────────────── */
+    .icon { width: 20px; height: 20px; fill: currentColor; }
+  </style>
+</head>
+<body>
+
+  <!-- ════════════════════════════════════════
+       HEADER
+  ════════════════════════════════════════ -->
+  <header class="site-header">
+    <div class="logo">ViewTube</div>
+
+    <!-- Search form: 2 inputs + 1 button -->
+    <form class="search-form" action="#" method="get">
+      <input type="search" name="q" placeholder="Buscar vídeos..." />
+      <select name="filter">
+        <option value="">Todos</option>
+        <option value="channel">Canais</option>
+        <option value="playlist">Playlists</option>
+        <option value="live">Ao vivo</option>
+      </select>
+      <button type="submit">Buscar</button>
+    </form>
+
+    <div class="header-actions">
+      <button class="btn-upload">+ Upload</button>
+      <button>Notificações</button>
+      <button>Configurações</button>
+    </div>
+  </header>
+
+  <!-- ════════════════════════════════════════
+       LAYOUT
+  ════════════════════════════════════════ -->
+  <div class="layout">
+
+    <!-- ══════════════════════════════════
+         NAV / SIDEBAR
+    ══════════════════════════════════ -->
+    <nav class="sidebar">
+      <a class="nav-item active" href="#">
+        <svg class="icon" viewBox="0 0 24 24"><path d="M10 20v-6h4v6h5v-8h3L12 3 2 12h3v8z"/></svg>
+        Home
+      </a>
+      <a class="nav-item" href="#">
+        <svg class="icon" viewBox="0 0 24 24"><path d="M12 2C6.48 2 2 6.48 2 12s4.48 10 10 10 10-4.48 10-10S17.52 2 12 2zm-2 14.5v-9l6 4.5-6 4.5z"/></svg>
+        Meu Canal
+      </a>
+      <a class="nav-item" href="#">
+        <svg class="icon" viewBox="0 0 24 24"><path d="M17 12h-5v5h5v-5zM16 1v2H8V1H6v2H5a2 2 0 00-2 2v14a2 2 0 002 2h14a2 2 0 002-2V5a2 2 0 00-2-2h-1V1h-2zm3 18H5V8h14v11z"/></svg>
+        Em alta
+      </a>
+      <a class="nav-item" href="#">
+        <svg class="icon" viewBox="0 0 24 24"><path d="M12 22c1.1 0 2-.9 2-2h-4c0 1.1.9 2 2 2zm6-6v-5c0-3.07-1.63-5.64-4.5-6.32V4c0-.83-.67-1.5-1.5-1.5s-1.5.67-1.5 1.5v.68C7.64 5.36 6 7.92 6 11v5l-2 2v1h16v-1l-2-2z"/></svg>
+        Inscrições
+      </a>
+      <a class="nav-item" href="#">
+        <svg class="icon" viewBox="0 0 24 24"><path d="M13 3a9 9 0 00-9 9H1l3.89 3.89.07.14L9 12H6c0-3.87 3.13-7 7-7s7 3.13 7 7-3.13 7-7 7c-1.93 0-3.68-.79-4.94-2.06l-1.42 1.42A8.954 8.954 0 0013 21a9 9 0 000-18zm-1 5v5l4.28 2.54.72-1.21-3.5-2.08V8H12z"/></svg>
+        Histórico
+      </a>
+      <a class="nav-item" href="#">
+        <svg class="icon" viewBox="0 0 24 24"><path d="M22 3H2v6h1v13h18V9h1V3zm-3 17H5V9h14v11zM4 7V5h16v2H4zm6 10v-5l5 2.5-5 2.5z"/></svg>
+        Ver mais tarde
+      </a>
+
+      <div class="nav-divider"></div>
+      <div class="nav-section-title">Inscrições</div>
+
+      <div class="sub-channel">
+        <img src="https://picsum.photos/id/64/28/28" alt="Canal 1" />
+        <span>Natureza HD</span>
+      </div>
+      <div class="sub-channel">
+        <img src="https://picsum.photos/id/91/28/28" alt="Canal 2" />
+        <span>Foto Viagem</span>
+      </div>
+      <div class="sub-channel">
+        <img src="https://picsum.photos/id/177/28/28" alt="Canal 3" />
+        <span>Tech Talks</span>
+      </div>
+      <div class="sub-channel">
+        <img src="https://picsum.photos/id/239/28/28" alt="Canal 4" />
+        <span>Urbano Livre</span>
+      </div>
+    </nav>
+
+    <!-- ══════════════════════════════════
+         MAIN
+    ══════════════════════════════════ -->
+    <main class="content">
+
+      <!-- Tab bar -->
+      <div class="tab-bar">
+        <button class="active">Home</button>
+        <button>Em alta</button>
+        <button>Inscrições</button>
+      </div>
+
+      <!-- Featured / Banner -->
+      <section class="featured">
+        <img src="https://picsum.photos/id/1015/1200/400" alt="Vídeo em destaque" />
+        <div class="featured-overlay">
+          <h2>Paisagens Incríveis do Mundo — 4K</h2>
+          <p>Mr. Uploader &nbsp;·&nbsp; 2,3 M de visualizações &nbsp;·&nbsp; 3 dias atrás</p>
+        </div>
+        <span class="ad-badge">Ad</span>
+      </section>
+
+      <!-- Recommended -->
+      <section class="recommended">
+        <h2 class="section-heading">Recomendados</h2>
+        <div class="video-grid">
+
+          <article class="video-card">
+            <div class="thumb">
+              <img src="https://picsum.photos/id/10/400/225" alt="Floresta densa ao nascer do sol" />
+              <span class="duration">12:34</span>
+            </div>
+            <div class="card-info">
+              <img class="avatar" src="https://picsum.photos/id/64/34/34" alt="Avatar" />
+              <div class="meta">
+                <span class="title">Floresta densa ao nascer do sol — timelapse 4K</span>
+                <span class="channel">Natureza HD</span>
+                <span class="stats">840 K views · 2 semanas atrás</span>
+              </div>
+            </div>
+          </article>
+
+          <article class="video-card">
+            <div class="thumb">
+              <img src="https://picsum.photos/id/20/400/225" alt="Cidade à noite" />
+              <span class="duration">8:02</span>
+            </div>
+            <div class="card-info">
+              <img class="avatar" src="https://picsum.photos/id/239/34/34" alt="Avatar" />
+              <div class="meta">
+                <span class="title">Cidade à noite — luzes e reflexos</span>
+                <span class="channel">Urbano Livre</span>
+                <span class="stats">320 K views · 1 mês atrás</span>
+              </div>
+            </div>
+          </article>
+
+          <article class="video-card">
+            <div class="thumb">
+              <img src="https://picsum.photos/id/29/400/225" alt="Montanha nevada" />
+              <span class="duration">21:10</span>
+            </div>
+            <div class="card-info">
+              <img class="avatar" src="https://picsum.photos/id/91/34/34" alt="Avatar" />
+              <div class="meta">
+                <span class="title">Topo do mundo — escalando a montanha nevada</span>
+                <span class="channel">Foto Viagem</span>
+                <span class="stats">1,2 M views · 3 meses atrás</span>
+              </div>
+            </div>
+          </article>
+
+          <article class="video-card">
+            <div class="thumb">
+              <img src="https://picsum.photos/id/42/400/225" alt="Robótica e futuro" />
+              <span class="duration">15:48</span>
+            </div>
+            <div class="card-info">
+              <img class="avatar" src="https://picsum.photos/id/177/34/34" alt="Avatar" />
+              <div class="meta">
+                <span class="title">O futuro da robótica — IA em 2025</span>
+                <span class="channel">Tech Talks</span>
+                <span class="stats">560 K views · 1 semana atrás</span>
+              </div>
+            </div>
+          </article>
+
+          <article class="video-card">
+            <div class="thumb">
+              <img src="https://picsum.photos/id/55/400/225" alt="Oceano profundo" />
+              <span class="duration">34:22</span>
+            </div>
+            <div class="card-info">
+              <img class="avatar" src="https://picsum.photos/id/64/34/34" alt="Avatar" />
+              <div class="meta">
+                <span class="title">Vida no oceano profundo — documentário completo</span>
+                <span class="channel">Natureza HD</span>
+                <span class="stats">2,8 M views · 6 meses atrás</span>
+              </div>
+            </div>
+          </article>
+
+        </div>
+      </section>
+
+      <!-- Recently Uploaded -->
+      <section class="recently-uploaded">
+        <h2 class="section-heading">Enviados Recentemente</h2>
+        <div class="video-grid">
+
+          <article class="video-card">
+            <div class="thumb">
+              <img src="https://picsum.photos/id/110/400/225" alt="Cachoeira" />
+              <span class="duration">5:17</span>
+            </div>
+            <div class="card-info">
+              <img class="avatar" src="https://picsum.photos/id/91/34/34" alt="Avatar" />
+              <div class="meta">
+                <span class="title">Cachoeira escondida — trilha secreta</span>
+                <span class="channel">Foto Viagem</span>
+                <span class="stats">12 K views · há 3 horas</span>
+              </div>
+            </div>
+          </article>
+
+          <article class="video-card">
+            <div class="thumb">
+              <img src="https://picsum.photos/id/119/400/225" alt="Drone urbano" />
+              <span class="duration">9:05</span>
+            </div>
+            <div class="card-info">
+              <img class="avatar" src="https://picsum.photos/id/239/34/34" alt="Avatar" />
+              <div class="meta">
+                <span class="title">Drone sobre a cidade — perspectiva incrível</span>
+                <span class="channel">Urbano Livre</span>
+                <span class="stats">4,5 K views · há 6 horas</span>
+              </div>
+            </div>
+          </article>
+
+          <article class="video-card">
+            <div class="thumb">
+              <img src="https://picsum.photos/id/160/400/225" alt="Review gadget" />
+              <span class="duration">18:33</span>
+            </div>
+            <div class="card-info">
+              <img class="avatar" src="https://picsum.photos/id/177/34/34" alt="Avatar" />
+              <div class="meta">
+                <span class="title">Review: Os 5 gadgets mais impressionantes de 2025</span>
+                <span class="channel">Tech Talks</span>
+                <span class="stats">8,9 K views · há 10 horas</span>
+              </div>
+            </div>
+          </article>
+
+          <article class="video-card">
+            <div class="thumb">
+              <img src="https://picsum.photos/id/167/400/225" alt="Pôr do sol na praia" />
+              <span class="duration">3:45</span>
+            </div>
+            <div class="card-info">
+              <img class="avatar" src="https://picsum.photos/id/64/34/34" alt="Avatar" />
+              <div class="meta">
+                <span class="title">Pôr do sol na praia — relaxe com a natureza</span>
+                <span class="channel">Natureza HD</span>
+                <span class="stats">21 K views · há 1 dia</span>
+              </div>
+            </div>
+          </article>
+
+          <article class="video-card">
+            <div class="thumb">
+              <img src="https://picsum.photos/id/180/400/225" alt="Arquitetura moderna" />
+              <span class="duration">11:29</span>
+            </div>
+            <div class="card-info">
+              <img class="avatar" src="https://picsum.photos/id/91/34/34" alt="Avatar" />
+              <div class="meta">
+                <span class="title">Arquitetura moderna — obras que desafiam a gravidade</span>
+                <span class="channel">Foto Viagem</span>
+                <span class="stats">6,3 K views · há 22 horas</span>
+              </div>
+            </div>
+          </article>
+
+        </div>
+      </section>
+
+    </main>
+  </div><!-- /.layout -->
+
+  <!-- ════════════════════════════════════════
+       FOOTER
+  ════════════════════════════════════════ -->
+  <footer class="site-footer">
+    <div class="footer-brand">ViewTube</div>
+    <nav class="footer-links">
+      <a href="#">Sobre</a>
+      <a href="#">Imprensa</a>
+      <a href="#">Direitos autorais</a>
+      <a href="#">Contato</a>
+      <a href="#">Criadores</a>
+      <a href="#">Publicidade</a>
+      <a href="#">Desenvolvedores</a>
+      <a href="#">Privacidade</a>
+      <a href="#">Termos</a>
+    </nav>
+    <span class="footer-copy">© 2026 ViewTube · Todos os direitos reservados</span>
+  </footer>
+
+</body>
+</html>
